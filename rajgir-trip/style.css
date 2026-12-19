@@ -205,14 +205,16 @@ thead {
 }
 
 th, td {
-    padding: 12px 14px;
+    padding: 10px 8px;
     border-bottom: 1px solid #e2e8f0;
-    white-space: nowrap;
+    white-space: normal;
+    word-break: break-word;
+    vertical-align: top;
+    font-size: 0.84rem;
 }
 
 td.notes {
-    white-space: normal;
-    min-width: 160px;
+    max-width: 180px;
 }
 
 tbody tr:hover {
@@ -223,6 +225,139 @@ tbody tr:hover {
     text-align: center;
     padding: 32px 16px;
     color: #64748b;
+}
+
+/* Admin panel additions */
+.container-wide {
+    max-width: 1400px;
+    width: 100%;
+    padding: 28px 24px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: #1d4ed8;
+    line-height: 1.2;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-top: 4px;
+    font-weight: 600;
+}
+
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    flex: 1;
+}
+
+.filter-form input,
+.filter-form select {
+    padding: 9px 12px;
+    font-size: 0.92rem;
+    color: #102a43;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+}
+
+.filter-form input {
+    min-width: 220px;
+    flex: 1;
+}
+
+.filter-form input:focus,
+.filter-form select:focus {
+    background: #ffffff;
+    border-color: #2563eb;
+}
+
+.toolbar-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-sm {
+    flex: 0 0 auto;
+    padding: 9px 14px;
+    font-size: 0.88rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-success {
+    background: #059669;
+    color: #ffffff;
+}
+
+.btn-success:hover {
+    background: #047857;
+}
+
+.btn-danger {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background: #b91c1c;
+}
+
+.row-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: stretch;
+    white-space: nowrap;
+}
+
+.row-actions .btn-xs {
+    width: 100%;
+    text-align: center;
+}
+
+.row-actions form {
+    margin: 0;
+}
+
+.btn-xs {
+    flex: 0 0 auto;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
 }
 
 @media (max-width: 600px) {
@@ -239,6 +374,19 @@ tbody tr:hover {
     }
 
     .btn-secondary {
+        flex: 1;
+    }
+
+    .admin-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .toolbar-actions {
+        justify-content: stretch;
+    }
+
+    .toolbar-actions .btn-sm {
         flex: 1;
     }
 }
