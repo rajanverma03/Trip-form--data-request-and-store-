@@ -18,5 +18,20 @@ CREATE TABLE IF NOT EXISTS `trip_registrations` (
   `roll_number` VARCHAR(30) NOT NULL,
   `other_info` TEXT DEFAULT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_roll_number` (`roll_number`),
+  UNIQUE KEY `uniq_email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `trip_photos` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `registration_id` INT UNSIGNED NOT NULL,
+  `file_name` VARCHAR(80) NOT NULL,
+  `caption` VARCHAR(255) DEFAULT NULL,
+  `status` ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+  `uploaded_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_trip_photos_registration`
+    FOREIGN KEY (`registration_id`) REFERENCES `trip_registrations` (`id`)
+    ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

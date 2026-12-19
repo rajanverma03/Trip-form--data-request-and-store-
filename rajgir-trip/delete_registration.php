@@ -34,6 +34,19 @@ if ($conn->connect_error) {
     exit;
 }
 
+// Collect uploaded photo files so we can remove them from disk too
+$photo_files = [];
+$pf = $conn->prepare("SELECT file_name FROM trip_photos WHERE registration_id = ?");
+if ($pf) {
+    $pf->bind_param('i', $id);
+    $pf->execute();
+    $res = $pf->get_result();
+    while ($p = $res->fetch_assoc()) {
+        $photo_files[] = basename($p['file_name']);
+    }
+    $pf->close();
+}
+
 $stmt = $conn->prepare("DELETE FROM trip_registrations WHERE id = ?");
 if ($stmt) {
     $stmt->bind_param('i', $id);
@@ -41,6 +54,15 @@ if ($stmt) {
     $deleted = $stmt->affected_rows > 0;
     $stmt->close();
     $conn->close();
+
+    if ($deleted) {
+        foreach ($photo_files as $fname) {
+            $path = __DIR__ . '/uploads/' . $fname;
+            if (is_file($path)) {
+                @unlink($path);
+            }
+        }
+    }
 
     header('Location: view_registrations.php?msg=' . ($deleted ? 'deleted' : 'notfound'));
     exit;

@@ -190,6 +190,7 @@ $export_query = http_build_query([
             </form>
 
             <div class="toolbar-actions">
+                <a href="manage_photos.php" class="btn btn-primary btn-sm">Manage Photos</a>
                 <a href="view_registrations.php?<?php echo htmlspecialchars($export_query, ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-success btn-sm">Export CSV</a>
                 <a href="index.php" class="btn btn-secondary btn-sm">Registration Form</a>
                 <a href="logout.php" class="btn btn-danger btn-sm">Logout</a>

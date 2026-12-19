@@ -54,35 +54,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error_message = 'Please enter a valid age between 15 and 100.';
         } else {
             $age_int = (int)$age;
-            $stmt = $conn->prepare(
-                "UPDATE trip_registrations
-                 SET full_name = ?, age = ?, gender = ?, email = ?, phone = ?, department = ?, roll_number = ?, other_info = ?
-                 WHERE id = ?"
-            );
-            if ($stmt) {
-                $stmt->bind_param(
-                    'sissssssi',
-                    $full_name,
-                    $age_int,
-                    $gender,
-                    $email,
-                    $phone,
-                    $department,
-                    $roll_number,
-                    $other_info,
-                    $id
-                );
-                if ($stmt->execute()) {
-                    $stmt->close();
-                    $conn->close();
-                    header('Location: view_registrations.php?msg=updated');
-                    exit;
-                } else {
-                    $error_message = 'Failed to update registration.';
-                }
-                $stmt->close();
+
+            // Check duplicate roll number or email on other records
+            $dup = $conn->prepare("SELECT id FROM trip_registrations WHERE (roll_number = ? OR LOWER(email) = LOWER(?)) AND id != ? LIMIT 1");
+            $is_duplicate = false;
+            if ($dup) {
+                $dup->bind_param('ssi', $roll_number, $email, $id);
+                $dup->execute();
+                $dup->store_result();
+                $is_duplicate = $dup->num_rows > 0;
+                $dup->close();
+            }
+
+            if ($is_duplicate) {
+                $error_message = 'Another registration already uses this Roll Number or Email.';
             } else {
-                $error_message = 'Database query preparation failed.';
+                $stmt = $conn->prepare(
+                    "UPDATE trip_registrations
+                     SET full_name = ?, age = ?, gender = ?, email = ?, phone = ?, department = ?, roll_number = ?, other_info = ?
+                     WHERE id = ?"
+                );
+                if ($stmt) {
+                    $stmt->bind_param(
+                        'sissssssi',
+                        $full_name,
+                        $age_int,
+                        $gender,
+                        $email,
+                        $phone,
+                        $department,
+                        $roll_number,
+                        $other_info,
+                        $id
+                    );
+                    if ($stmt->execute()) {
+                        $stmt->close();
+                        $conn->close();
+                        header('Location: view_registrations.php?msg=updated');
+                        exit;
+                    } else {
+                        $error_message = 'Failed to update registration.';
+                    }
+                    $stmt->close();
+                } else {
+                    $error_message = 'Database query preparation failed.';
+                }
             }
         }
     }

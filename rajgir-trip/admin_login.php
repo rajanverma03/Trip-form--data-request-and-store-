@@ -7,6 +7,10 @@ if (!empty($_SESSION['admin_logged_in'])) {
     exit;
 }
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 // Default admin credentials (change these before deploying!)
 // To generate a new password hash, run:
 //   php -r "echo password_hash('your_new_password', PASSWORD_DEFAULT) . PHP_EOL;"
@@ -14,19 +18,46 @@ $admin_username = 'admin';
 $admin_password_hash = '$2y$12$1F2.23NJSENXaKji..Z6Z.rgSpTH3bRaZmJfBZgOb2AZBHs5ZTFum'; // admin123
 
 $error_message = '';
+$max_attempts = 5;
+$lockout_seconds = 300; // 5 minutes
+
+if (!isset($_SESSION['login_attempts'])) {
+    $_SESSION['login_attempts'] = 0;
+    $_SESSION['login_lock_until'] = 0;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim($_POST['username'] ?? '');
-    $password = $_POST['password'] ?? '';
+    $csrf_token = $_POST['csrf_token'] ?? '';
+    $now = time();
 
-    if ($username === $admin_username && password_verify($password, $admin_password_hash)) {
-        session_regenerate_id(true);
-        $_SESSION['admin_logged_in'] = true;
-        $_SESSION['admin_username'] = $username;
-        header('Location: view_registrations.php');
-        exit;
+    if ($now < $_SESSION['login_lock_until']) {
+        $wait = $_SESSION['login_lock_until'] - $now;
+        $error_message = "Too many failed attempts. Please wait {$wait} seconds and try again.";
+    } elseif (!hash_equals($_SESSION['csrf_token'], $csrf_token)) {
+        $error_message = 'Invalid security token. Please refresh and try again.';
     } else {
-        $error_message = 'Invalid username or password.';
+        $username = trim($_POST['username'] ?? '');
+        $password = $_POST['password'] ?? '';
+
+        if ($username === $admin_username && password_verify($password, $admin_password_hash)) {
+            session_regenerate_id(true);
+            $_SESSION['login_attempts'] = 0;
+            $_SESSION['login_lock_until'] = 0;
+            $_SESSION['admin_logged_in'] = true;
+            $_SESSION['admin_username'] = $username;
+            header('Location: view_registrations.php');
+            exit;
+        } else {
+            $_SESSION['login_attempts']++;
+            if ($_SESSION['login_attempts'] >= $max_attempts) {
+                $_SESSION['login_lock_until'] = $now + $lockout_seconds;
+                $_SESSION['login_attempts'] = 0;
+                $error_message = 'Too many failed attempts. Login locked for 5 minutes.';
+            } else {
+                $remaining = $max_attempts - $_SESSION['login_attempts'];
+                $error_message = "Invalid username or password. ({$remaining} attempts remaining)";
+            }
+        }
     }
 }
 ?>
@@ -53,6 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
 
         <form action="admin_login.php" method="POST" class="trip-form" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <div class="form-group">
                 <label for="username">Username <span class="required">*</span></label>
                 <input type="text" name="username" id="username" placeholder="Enter admin username" required>
